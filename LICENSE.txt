@@ -1,0 +1,83 @@
+MIT License
+
+Copyright (c) 2024 "AI心鉴"心理情绪感知与陈述可信度研判系统
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+IMPORTANT DISCLAIMER / 重要免责声明:
+
+This software is provided for EDUCATIONAL and RESEARCH purposes only.
+
+本软件仅供教育和研究目的使用。
+
+1. ACCURACY LIMITATIONS / 准确性限制:
+   According to Bond & DePaulo (2006), human deception detection accuracy 
+   is only slightly better than chance (approximately 54%). This system 
+   should be used as an AUXILIARY TOOL ONLY and should NOT be relied upon 
+   as the sole or definitive basis for any judgment.
+   
+   根据 Bond & DePaulo (2006) 的研究，人类测谎准确率仅略高于随机猜测
+   （约54%）。本系统应仅作为辅助工具使用，不应作为任何判断的唯一或
+   绝对依据。
+
+2. NO WARRANTY / 无保证:
+   The authors and copyright holders provide NO WARRANTY regarding the 
+   accuracy, reliability, or fitness for any particular purpose of this 
+   software.
+   
+   作者和版权持有人对本软件的准确性、可靠性或适用性不提供任何保证。
+
+3. ETHICAL USE / 伦理使用:
+   Users must:
+   - Obtain informed consent from subjects being analyzed
+   - Respect privacy and dignity of all individuals
+   - Comply with all applicable laws and regulations
+   - Not use this software for illegal or unethical purposes
+   - Not use results as evidence in legal proceedings without 
+     professional validation
+   
+   用户必须：
+   - 获得被分析对象的知情同意
+   - 尊重所有个体的隐私和尊严
+   - 遵守所有适用的法律法规
+   - 不得将本软件用于非法或不道德的目的
+   - 未经专业验证不得将结果用作法律诉讼的证据
+
+4. PROFESSIONAL CONSULTATION / 专业咨询:
+   For any serious application of lie detection, users should consult 
+   with qualified psychologists, forensic experts, and legal professionals.
+   
+   对于任何严肃的测谎应用，用户应咨询合格的心理学家、法医专家和
+   法律专业人士。
+
+5. ACADEMIC REFERENCES / 学术参考:
+   This software implements methods based on published academic research.
+   Users should refer to the original papers for proper understanding of
+   the limitations and appropriate applications of each method.
+   
+   本软件实现了基于已发表学术研究的方法。用户应参阅原始论文以正确
+   理解每种方法的局限性和适当应用。
+
+BY USING THIS SOFTWARE, YOU ACKNOWLEDGE THAT YOU HAVE READ, UNDERSTOOD, 
+AND AGREE TO BE BOUND BY THIS DISCLAIMER.
+
+使用本软件即表示您已阅读、理解并同意受本免责声明的约束。
+

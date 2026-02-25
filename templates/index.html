@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI撒谎研判系统 - 赛博朋克指挥中心</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Chart.js 用于数据可视化 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Three.js 用于3D效果 -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <!-- Particles.js 用于粒子效果 -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+</head>
+<body>
+    <div id="particles-js"></div>
+    
+    <header>
+        <div class="logo">
+            <span class="logo-text">LIAR-DETECT</span>
+            <span class="logo-version">v1.0</span>
+        </div>
+        <div class="system-status">
+            <span id="status-indicator" class="status-offline">系统离线</span>
+            <span id="fps-counter">0 FPS</span>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- 左侧面板 -->
+        <div class="panel left-panel">
+            <!-- 眼部分析模块 -->
+            <div class="module eye-module">
+                <div class="module-header">
+                    <h3>眼部分析系统</h3>
+                    <div class="module-status" id="eye-module-status"></div>
+                </div>
+                <div class="module-content">
+                    <div class="data-visualization">
+                        <canvas id="blink-chart" class="chart"></canvas>
+                        <div class="data-indicators">
+                            <div class="indicator">
+                                <span class="indicator-label">眨眼频率</span>
+                                <span class="indicator-value" id="blink-rate">0</span>
+                                <span class="indicator-unit">次/分钟</span>
+                            </div>
+                            <div class="indicator">
+                                <span class="indicator-label">间隔标准差</span>
+                                <span class="indicator-value" id="blink-interval-std">0</span>
+                            </div>
+                            <div class="indicator">
+                                <span class="indicator-label">持续时间</span>
+                                <span class="indicator-value" id="blink-duration">0</span>
+                                <span class="indicator-unit">秒</span>
+                            </div>
+                            <div class="indicator">
+                                <span class="indicator-label">基线偏差</span>
+                                <span class="indicator-value" id="baseline-deviation">0</span>
+                                <span class="indicator-unit">%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="gaze-analysis">
+                        <div class="gaze-heatmap" id="gaze-heatmap"></div>
+                        <div class="data-indicators">
+                            <div class="indicator">
+                                <span class="indicator-label">视线偏离频率</span>
+                                <span class="indicator-value" id="gaze-deviation">0</span>
+                            </div>
+                            <div class="indicator">
+                                <span class="indicator-label">瞳孔变化</span>
+                                <span class="indicator-value" id="pupil-change">0</span>
+                            </div>
+                            <div class="indicator">
+                                <span class="indicator-label">眼球运动速度</span>
+                                <span class="indicator-value" id="eye-movement-speed">0</span>
+                            </div>
+                            <div class="indicator">
+                                <span class="indicator-label">凝视稳定性</span>
+                                <span class="indicator-value" id="gaze-stability">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 头部运动分析模块 -->
+            <div class="module head-module">
+                <div class="module-header">
+                    <h3>头部运动分析</h3>
+                    <div class="module-status" id="head-module-status"></div>
+                </div>
+                <div class="module-content">
+                    <div class="head-model-container" id="head-model"></div>
+                    
+                    <div class="data-visualization">
+                        <canvas id="head-movement-chart" class="chart"></canvas>
+                        <div class="data-indicators">
+                            <div class="indicator">
+                                <span class="indicator-label">点头频率</span>
+                                <span class="indicator-value" id="nod-frequency">0</span>
+                                <span class="indicator-unit">次/秒</span>
+                            </div>
+                            <div class="indicator">
+                                <span class="indicator-label">摇头频率</span>
+                                <span class="indicator-value" id="shake-frequency">0</span>
+                                <span class="indicator-unit">次/秒</span>
+                            </div>
+                            <div class="indicator">
+                                <span class="indicator-label">运动流畅度</span>
+                                <span class="indicator-value" id="movement-smoothness">0</span>
+                            </div>
+                            <div class="indicator">
+                                <span class="indicator-label">异常僵硬</span>
+                                <span class="indicator-value" id="is-stiff">否</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 中央区域 -->
+        <div class="panel center-panel">
+            <div class="video-container">
+                <div class="video-overlay"></div>
+                <img id="video-feed" src="{{ url_for('video_feed') }}" alt="实时视频流">
+                <div class="ar-markers" id="ar-markers"></div>
+            </div>
+            
+            <div class="credibility-dashboard">
+                <div class="main-gauge">
+                    <div class="gauge-value" id="credibility-score">0</div>
+                    <div class="gauge-ring">
+                        <div class="gauge-fill" id="gauge-fill"></div>
+                    </div>
+                    <div class="gauge-label">可信度评分</div>
+                    <div class="risk-level" id="risk-level">低风险</div>
+                </div>
+                
+                <div class="contributions">
+                    <h4>维度贡献度</h4>
+                    <div class="contribution-bars">
+                        <div class="contribution-item">
+                            <span class="contribution-label">眼部分析</span>
+                            <div class="contribution-bar">
+                                <div class="contribution-fill" id="eye-contribution" style="width: 25%"></div>
+                                <span class="contribution-value">25%</span>
+                            </div>
+                        </div>
+                        <div class="contribution-item">
+                            <span class="contribution-label">头部运动</span>
+                            <div class="contribution-bar">
+                                <div class="contribution-fill" id="head-contribution" style="width: 15%"></div>
+                                <span class="contribution-value">15%</span>
+                            </div>
+                        </div>
+                        <div class="contribution-item">
+                            <span class="contribution-label">嘴部识别</span>
+                            <div class="contribution-bar">
+                                <div class="contribution-fill" id="mouth-contribution" style="width: 20%"></div>
+                                <span class="contribution-value">20%</span>
+                            </div>
+                        </div>
+                        <div class="contribution-item">
+                            <span class="contribution-label">肢体语言</span>
+                            <div class="contribution-bar">
+                                <div class="contribution-fill" id="body-contribution" style="width: 15%"></div>
+                                <span class="contribution-value">15%</span>
+                            </div>
+                        </div>
+                        <div class="contribution-item">
+                            <span class="contribution-label">语音分析</span>
+                            <div class="contribution-bar">
+                                <div class="contribution-fill" id="voice-contribution" style="width: 25%"></div>
+                                <span class="contribution-value">25%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-panel">
+                    <button id="start-btn" class="control-btn start-btn">启动分析</button>
+                    <button id="stop-btn" class="control-btn stop-btn" disabled>停止分析</button>
+                    <button id="report-btn" class="control-btn report-btn" disabled>生成报告</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 右侧面板 -->
+        <div class="panel right-panel">
+            <!-- 嘴部微表情识别模块 -->
+            <div class="module mouth-module">
+                <div class="module-header">
+                    <h3>嘴部微表情识别</h3>
+                    <div class="module-status" id="mouth-module-status"></div>
+                </div>
+                <div class="module-content">
+                    <div class="mouth-mesh" id="mouth-mesh"></div>
+                    
+                    <div class="data-indicators">
+                        <div class="indicator">
+                            <span class="indicator-label">嘴唇紧抿频率</span>
+                            <span class="indicator-value" id="lip-purse-frequency">0</span>
+                            <span class="indicator-unit">次/分钟</span>
+                        </div>
+                        <div class="indicator">
+                            <span class="indicator-label">嘴角下拉检测</span>
+                            <span class="indicator-value" id="corner-depress-frequency">0</span>
+                            <span class="indicator-unit">次/分钟</span>
+                        </div>
+                        <div class="indicator">
+                            <span class="indicator-label">不对称笑容</span>
+                            <span class="indicator-value" id="asymmetric-smile-frequency">0</span>
+                            <span class="indicator-unit">次/分钟</span>
+                        </div>
+                        <div class="indicator">
+                            <span class="indicator-label">舔唇/咬唇</span>
+                            <span class="indicator-value" id="lip-lick-frequency">0</span>
+                            <span class="indicator-unit">次/分钟</span>
+                        </div>
+                    </div>
+                    
+                    <div class="data-visualization">
+                        <canvas id="mouth-chart" class="chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 肢体语言分析模块 -->
+            <div class="module body-module">
+                <div class="module-header">
+                    <h3>肢体语言分析</h3>
+                    <div class="module-status" id="body-module-status"></div>
+                </div>
+                <div class="module-content">
+                    <div class="body-skeleton" id="body-skeleton"></div>
+                    
+                    <div class="data-indicators">
+                        <div class="indicator">
+                            <span class="indicator-label">手势活动度</span>
+                            <span class="indicator-value" id="gesture-activity">0</span>
+                        </div>
+                        <div class="indicator">
+                            <span class="indicator-label">自我触摸</span>
+                            <span class="indicator-value" id="self-touch-frequency">0</span>
+                            <span class="indicator-unit">次/分钟</span>
+                        </div>
+                        <div class="indicator">
+                            <span class="indicator-label">屏障姿势</span>
+                            <span class="indicator-value" id="barrier-pose-frequency">0</span>
+                            <span class="indicator-unit">次/分钟</span>
+                        </div>
+                        <div class="indicator">
+                            <span class="indicator-label">朝向变化</span>
+                            <span class="indicator-value" id="orientation-change-frequency">0</span>
+                            <span class="indicator-unit">次/分钟</span>
+                        </div>
+                    </div>
+                    
+                    <div class="energy-heatmap" id="energy-heatmap"></div>
+                </div>
+            </div>
+            
+            <!-- 语音测谎分析模块 -->
+            <div class="module voice-module">
+                <div class="module-header">
+                    <h3>语音测谎分析</h3>
+                    <div class="module-status" id="voice-module-status"></div>
+                </div>
+                <div class="module-content">
+                    <div class="data-visualization">
+                        <canvas id="voice-chart" class="chart"></canvas>
+                    </div>
+                    
+                    <div class="data-indicators">
+                        <div class="indicator">
+                            <span class="indicator-label">基频标准差</span>
+                            <span class="indicator-value" id="pitch-std">0</span>
+                        </div>
+                        <div class="indicator">
+                            <span class="indicator-label">发音速率变化</span>
+                            <span class="indicator-value" id="speech-rate-variation">0</span>
+                        </div>
+                        <div class="indicator">
+                            <span class="indicator-label">无声停顿频率</span>
+                            <span class="indicator-value" id="pause-frequency">0</span>
+                            <span class="indicator-unit">次/100词</span>
+                        </div>
+                        <div class="indicator">
+                            <span class="indicator-label">填充词密度</span>
+                            <span class="indicator-value" id="filler-density">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="text-analysis">
+                        <h4>实时文本分析</h4>
+                        <div class="text-stream" id="text-stream">
+                            <p>等待语音输入...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/3d-models.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/particles-config.js') }}"></script>
+</body>
+</html>

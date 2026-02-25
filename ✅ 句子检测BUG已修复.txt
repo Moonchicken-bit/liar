@@ -1,0 +1,110 @@
+========================================
+句子检测 BUG 已修复
+========================================
+
+问题描述：
+- 麦克风检测正常
+- 能检测到说话和静默
+- 但是句子数量始终为 0
+- 静默时间超过 1 秒也无法检测到句子
+
+根本原因：
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+sentence_analyzer.py 中的句子结束检测逻辑有严重 BUG！
+
+原来的错误代码：
+```python
+# 检测说话结束
+elif not is_speaking_now and self.is_speaking:
+    if self.last_speech_time and (timestamp - self.last_speech_time) > self.silence_threshold:
+        self._end_sentence(...)
+```
+
+问题：
+1. 当从"说话"变成"静默"时，触发这个条件
+2. 但是 last_speech_time 是在说话时更新的
+3. 所以 timestamp - self.last_speech_time ≈ 0
+4. 永远不会 > 1.0 秒
+5. 句子永远不会结束！
+
+这是一个逻辑错误，导致句子检测完全失效。
+
+修复方案：
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+修改了句子结束检测逻辑：
+
+1. 当从"说话"变成"静默"时：
+   → 记录 silence_start（静默开始时间）
+
+2. 在持续静默期间：
+   → 计算 silence_duration = timestamp - silence_start
+   → 如果 silence_duration >= 1.0 秒
+   → 结束句子
+
+新的正确代码：
+```python
+# 检测说话结束（修复：在静默时检查静默时长）
+elif not is_speaking_now and self.is_speaking:
+    # 刚停止说话，记录静默开始时间
+    self.silence_start = timestamp
+
+# 持续静默，检查是否超过阈值
+elif not is_speaking_now and not self.is_speaking:
+    if self.current_sentence and hasattr(self, 'silence_start'):
+        silence_duration = timestamp - self.silence_start
+        if silence_duration >= self.silence_threshold:
+            # 静默时间足够长，结束句子
+            self._end_sentence(timestamp, audio_metrics, facial_metrics)
+            delattr(self, 'silence_start')
+```
+
+修改的文件：
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ sentence_analyzer.py
+   - 修复了 update() 方法的句子结束检测逻辑
+   - 添加了 silence_start 属性
+   - 更新了 __init__() 和 reset() 方法
+
+现在如何测试：
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. 双击运行：快速测试.bat
+   → 对着麦克风说话
+   → 每句话之间停顿 1-2 秒
+   → 应该能检测到句子了！
+
+2. 双击运行：run.bat
+   → 点击"开始分析"
+   → 说话
+   → 点击【语句】选项卡
+   → 应该能看到识别的句子
+
+预期结果：
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 说话时：显示 🎤 开始说话
+✅ 停顿 1 秒后：句子被保存
+✅ 句子数量增加
+✅ 【语句】选项卡显示识别的内容
+✅ 报告中包含真实的语音内容
+
+工作原理：
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. 检测到说话 → 开始新句子
+2. 持续说话 → 记录音频数据
+3. 停止说话 → 记录静默开始时间
+4. 持续静默 → 每帧检查静默时长
+5. 静默 >= 1 秒 → 结束句子，触发语音识别
+6. 保存句子 → 显示在界面上
+
+这样就能正确检测句子了！
+
+========================================
+修复完成时间：2026-01-19
+问题类型：逻辑错误（句子永远不会结束）
+严重程度：严重（导致核心功能完全失效）
+========================================
